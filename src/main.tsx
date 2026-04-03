@@ -4047,7 +4047,7 @@ async function run(): Promise<CommanderCommand> {
       // Argv rewriting in main() should have consumed `ssh <host>` before
       // commander runs. Reaching here means host was missing or the
       // rewrite predicate didn't match.
-      process.stderr.write('Usage: claude ssh <user@host | ssh-config-alias> [dir]\n\n' + "Runs Claude Code on a remote Linux host. You don't need to install\n" + 'anything on the remote or run `claude auth login` there — the binary is\n' + 'deployed over SSH and API auth tunnels back through your local machine.\n');
+      process.stderr.write('Usage: claude ssh <user@host | ssh-config-alias> [dir]\n\n' + "Runs Claude Code on a remote Linux host. You don't need to install\n" + 'anything on the remote or configure provider credentials there — the\n' + 'binary is deployed over SSH and API auth tunnels back through your\n' + 'local machine.\n');
       process.exit(1);
     });
   }
@@ -4097,42 +4097,22 @@ async function run(): Promise<CommanderCommand> {
 
   // claude auth
 
-  const auth = program.command('auth').description('Manage authentication').configureHelp(createSortedHelpConfig());
-  auth.command('login').description('Sign in to your Anthropic account').option('--email <email>', 'Pre-populate email address on the login page').option('--sso', 'Force SSO login flow').option('--console', 'Use Anthropic Console (API usage billing) instead of Claude subscription').option('--claudeai', 'Use Claude subscription (default)').action(async ({
-    email,
-    sso,
-    console: useConsole,
-    claudeai
-  }: {
-    email?: string;
-    sso?: boolean;
-    console?: boolean;
-    claudeai?: boolean;
-  }) => {
+  const auth = program.command('auth').description('Removed after Anthropic OAuth hard delete').configureHelp(createSortedHelpConfig());
+  const failRemovedAuthCommand = async (commandName: string): Promise<never> => {
     const {
-      authLogin
-    } = await import('./cli/handlers/auth.js');
-    await authLogin({
-      email,
-      sso,
-      console: useConsole,
-      claudeai
-    });
+      writeOAuthCommandRemoved
+    } = await import('./utils/oauthHardDelete.js');
+    writeOAuthCommandRemoved(commandName);
+    process.exit(1);
+  };
+  auth.command('login').description('Removed after Anthropic OAuth hard delete').action(async () => {
+    await failRemovedAuthCommand('auth login');
   });
-  auth.command('status').description('Show authentication status').option('--json', 'Output as JSON (default)').option('--text', 'Output as human-readable text').action(async (opts: {
-    json?: boolean;
-    text?: boolean;
-  }) => {
-    const {
-      authStatus
-    } = await import('./cli/handlers/auth.js');
-    await authStatus(opts);
+  auth.command('status').description('Removed after Anthropic OAuth hard delete').action(async () => {
+    await failRemovedAuthCommand('auth status');
   });
-  auth.command('logout').description('Log out from your Anthropic account').action(async () => {
-    const {
-      authLogout
-    } = await import('./cli/handlers/auth.js');
-    await authLogout();
+  auth.command('logout').description('Removed after Anthropic OAuth hard delete').action(async () => {
+    await failRemovedAuthCommand('auth logout');
   });
 
   /**
@@ -4264,7 +4244,7 @@ async function run(): Promise<CommanderCommand> {
   // END ANT-ONLY
 
   // Setup token command
-  program.command('setup-token').description('Set up a long-lived authentication token (requires Claude subscription)').action(async () => {
+  program.command('setup-token').description('Removed after Anthropic OAuth hard delete').action(async () => {
     const [{
       setupTokenHandler
     }, {

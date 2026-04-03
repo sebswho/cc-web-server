@@ -4,6 +4,7 @@ import { logEvent } from '../../services/analytics/index.js'
 import type { LocalCommandCall } from '../../types/command.js'
 import { isAnthropicAuthEnabled } from '../../utils/auth.js'
 import { getGlobalConfig, saveGlobalConfig } from '../../utils/config.js'
+import { getOAuthFeatureRemovedMessage } from '../../utils/oauthHardDelete.js'
 import { settingsChangeDetector } from '../../utils/settings/changeDetector.js'
 import {
   getInitialSettings,
@@ -21,8 +22,7 @@ export const call: LocalCommandCall = async () => {
     if (!isAnthropicAuthEnabled()) {
       return {
         type: 'text' as const,
-        value:
-          'Voice mode requires a Claude.ai account. Please run /login to sign in.',
+        value: getOAuthFeatureRemovedMessage('Voice mode'),
       }
     }
     return {
@@ -74,8 +74,7 @@ export const call: LocalCommandCall = async () => {
   if (!isVoiceStreamAvailable()) {
     return {
       type: 'text' as const,
-      value:
-        'Voice mode requires a Claude.ai account. Please run /login to sign in.',
+      value: getOAuthFeatureRemovedMessage('Voice mode'),
     }
   }
 

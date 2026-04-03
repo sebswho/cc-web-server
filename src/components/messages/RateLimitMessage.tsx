@@ -28,7 +28,7 @@ export function getUpsellMessage({
     if (isExtraUsageCommandEnabled) {
       return '/extra-usage to finish what you\u2019re working on.';
     }
-    return '/login to switch to an API usage-billed account.';
+    return 'Configure LLM_BASE_URL, LLM_API_TOKEN, and LLM_MODEL to switch to usage-billed gateway access.';
   }
   if (shouldAutoOpenRateLimitOptionsMenu) {
     return 'Opening your options\u2026';
