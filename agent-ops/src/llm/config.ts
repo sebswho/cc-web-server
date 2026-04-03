@@ -86,40 +86,11 @@ function parseExtraHeaders(raw: string | undefined): Record<string, string> {
   return out
 }
 
-function readWithLegacyFallback(
-  env: EnvInput,
-  primaryName: string,
-  legacyName: string,
-  warnings: string[],
-): string | undefined {
-  const primary = readString(env[primaryName])
-  if (primary) {
-    return primary
-  }
-
-  const legacy = readString(env[legacyName])
-  if (!legacy) {
-    return undefined
-  }
-
-  warnings.push(
-    `${legacyName} is deprecated. Migrate to ${primaryName} (provider-agnostic naming).`,
-  )
-  return legacy
-}
-
 export function loadLLMConfig(env: EnvInput = process.env): LoadedLLMConfig {
   const warnings: string[] = []
-
-  const baseUrl =
-    readWithLegacyFallback(env, 'LLM_BASE_URL', 'ANTHROPIC_BASE_URL', warnings) ??
-    readString(env.ANTHROPIC_BASE_URL)
-  const apiToken =
-    readWithLegacyFallback(env, 'LLM_API_TOKEN', 'ANTHROPIC_API_KEY', warnings) ??
-    readString(env.ANTHROPIC_API_KEY)
-  const model =
-    readWithLegacyFallback(env, 'LLM_MODEL', 'ANTHROPIC_MODEL', warnings) ??
-    readString(env.ANTHROPIC_MODEL)
+  const baseUrl = readString(env.LLM_BASE_URL)
+  const apiToken = readString(env.LLM_API_TOKEN)
+  const model = readString(env.LLM_MODEL)
 
   if (!baseUrl) {
     throw new Error('LLM_BASE_URL is required')
