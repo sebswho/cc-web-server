@@ -25,6 +25,7 @@ import {
   getSubscriptionType,
 } from '../../utils/auth.js'
 import { lazySchema } from '../../utils/lazySchema.js'
+import { getOAuthFeatureRemovedMessage } from '../../utils/oauthHardDelete.js'
 import { parsePluginIdentifier } from '../../utils/plugins/pluginIdentifier.js'
 import { getSettingsForSource } from '../../utils/settings/settings.js'
 import { escapeXmlAttr } from '../../utils/xml.js'
@@ -223,7 +224,7 @@ export function gateChannelServer(
     return {
       action: 'skip',
       kind: 'auth',
-      reason: 'channels requires claude.ai authentication (run /login)',
+      reason: getOAuthFeatureRemovedMessage('Channels'),
     }
   }
 

@@ -4,6 +4,7 @@ import { getOrganizationUUID } from 'src/services/oauth/client.js'
 import { getClaudeAIOAuthTokens } from '../auth.js'
 import { toError } from '../errors.js'
 import { logError } from '../log.js'
+import { getOAuthFeatureRemovedMessage } from '../oauthHardDelete.js'
 import { getOAuthHeaders } from './api.js'
 
 export type EnvironmentKind = 'anthropic_cloud' | 'byoc' | 'bridge'
@@ -32,9 +33,7 @@ export type EnvironmentListResponse = {
 export async function fetchEnvironments(): Promise<EnvironmentResource[]> {
   const accessToken = getClaudeAIOAuthTokens()?.accessToken
   if (!accessToken) {
-    throw new Error(
-      'Claude Code web sessions require authentication with a Claude.ai account. API key authentication is not sufficient. Please run /login to authenticate, or check your authentication status with /status.',
-    )
+    throw new Error(getOAuthFeatureRemovedMessage('Claude Code web sessions'))
   }
 
   const orgUUID = await getOrganizationUUID()

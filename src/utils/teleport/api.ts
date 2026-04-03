@@ -9,6 +9,10 @@ import { parseGitHubRepository } from '../detectRepository.js'
 import { errorMessage, toError } from '../errors.js'
 import { lazySchema } from '../lazySchema.js'
 import { logError } from '../log.js'
+import {
+  getOAuthFeatureRemovedMessage,
+  getOAuthSessionExpiredMessage,
+} from '../oauthHardDelete.js'
 import { sleep } from '../sleep.js'
 import { jsonStringify } from '../slowOperations.js'
 
@@ -184,9 +188,7 @@ export async function prepareApiRequest(): Promise<{
 }> {
   const accessToken = getClaudeAIOAuthTokens()?.accessToken
   if (accessToken === undefined) {
-    throw new Error(
-      'Claude Code web sessions require authentication with a Claude.ai account. API key authentication is not sufficient. Please run /login to authenticate, or check your authentication status with /status.',
-    )
+    throw new Error(getOAuthFeatureRemovedMessage('Claude Code web sessions'))
   }
 
   const orgUUID = await getOrganizationUUID()
@@ -314,7 +316,7 @@ export async function fetchSession(
     }
 
     if (response.status === 401) {
-      throw new Error('Session expired. Please run /login to sign in again.')
+      throw new Error(getOAuthSessionExpiredMessage('Claude Code web sessions'))
     }
 
     throw new Error(

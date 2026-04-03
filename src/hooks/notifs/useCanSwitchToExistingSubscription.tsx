@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { getOauthProfileFromApiKey } from 'src/services/oauth/getOauthProfile.js';
 import { isClaudeAISubscriber } from 'src/utils/auth.js';
+import { getOAuthSubscriptionUnavailableMessage } from 'src/utils/oauthHardDelete.js';
 import { Text } from '../../ink.js';
 import { logEvent } from '../../services/analytics/index.js';
 import { getGlobalConfig, saveGlobalConfig } from '../../utils/config.js';
@@ -16,7 +17,8 @@ export function useCanSwitchToExistingSubscription() {
 
 /**
  * Checks if the user has a subscription but is not currently logged into it.
- * This helps inform users they should run /login to access their subscription.
+ * This informs users that subscription activation is unavailable after the
+ * Anthropic OAuth hard delete.
  */
 async function _temp2() {
   if ((getGlobalConfig().subscriptionNoticeCount ?? 0) >= MAX_SHOW_COUNT) {
@@ -30,7 +32,7 @@ async function _temp2() {
   logEvent("tengu_switch_to_subscription_notice_shown", {});
   return {
     key: "switch-to-subscription",
-    jsx: <Text color="suggestion">Use your existing Claude {subscriptionType} plan with Claude Code<Text color="text" dimColor={true}>{" "}· /login to activate</Text></Text>,
+    jsx: <Text color="suggestion">{getOAuthSubscriptionUnavailableMessage(subscriptionType)}</Text>,
     priority: "low"
   };
 }

@@ -11,6 +11,7 @@ import {
   getClaudeAIOAuthTokens,
 } from '../../utils/auth.js'
 import { lazySchema } from '../../utils/lazySchema.js'
+import { getOAuthFeatureRemovedMessage } from '../../utils/oauthHardDelete.js'
 import { jsonStringify } from '../../utils/slowOperations.js'
 import { DESCRIPTION, PROMPT, REMOTE_TRIGGER_TOOL_NAME } from './prompt.js'
 import { renderToolResultMessage, renderToolUseMessage } from './UI.js'
@@ -79,9 +80,7 @@ export const RemoteTriggerTool = buildTool({
     await checkAndRefreshOAuthTokenIfNeeded()
     const accessToken = getClaudeAIOAuthTokens()?.accessToken
     if (!accessToken) {
-      throw new Error(
-        'Not authenticated with a claude.ai account. Run /login and try again.',
-      )
+      throw new Error(getOAuthFeatureRemovedMessage('Remote agent triggers'))
     }
     const orgUUID = await getOrganizationUUID()
     if (!orgUUID) {

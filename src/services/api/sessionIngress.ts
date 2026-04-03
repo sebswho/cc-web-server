@@ -6,6 +6,7 @@ import { logForDebugging } from '../../utils/debug.js'
 import { logForDiagnosticsNoPII } from '../../utils/diagLogs.js'
 import { isEnvTruthy } from '../../utils/envUtils.js'
 import { logError } from '../../utils/log.js'
+import { getOAuthSessionExpiredMessage } from '../../utils/oauthHardDelete.js'
 import { sequential } from '../../utils/sequential.js'
 import { getSessionIngressAuthToken } from '../../utils/sessionIngressAuth.js'
 import { sleep } from '../../utils/sleep.js'
@@ -354,9 +355,7 @@ export async function getTeleportEvents(
 
     if (response.status === 401) {
       logForDiagnosticsNoPII('error', 'teleport_events_bad_token')
-      throw new Error(
-        'Your session has expired. Please run /login to sign in again.',
-      )
+      throw new Error(getOAuthSessionExpiredMessage('Teleport web sessions'))
     }
 
     if (response.status !== 200) {
@@ -462,9 +461,7 @@ async function fetchSessionLogsFromUrl(
     if (response.status === 401) {
       logForDebugging('Auth token expired or invalid')
       logForDiagnosticsNoPII('error', 'session_get_fail_bad_token')
-      throw new Error(
-        'Your session has expired. Please run /login to sign in again.',
-      )
+      throw new Error(getOAuthSessionExpiredMessage('Teleport web sessions'))
     }
 
     logForDebugging(

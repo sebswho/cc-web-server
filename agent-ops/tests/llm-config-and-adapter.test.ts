@@ -20,18 +20,14 @@ describe('LLM config loader', () => {
     expect(warnings).toHaveLength(0)
   })
 
-  it('falls back to legacy anthropic env vars with warnings', () => {
-    const { config, warnings } = loadLLMConfig({
-      ANTHROPIC_BASE_URL: 'https://legacy-gateway.example.com',
-      ANTHROPIC_API_KEY: 'legacy-key',
-      ANTHROPIC_MODEL: 'legacy-model',
-    })
-
-    expect(config.baseUrl).toBe('https://legacy-gateway.example.com')
-    expect(config.apiToken).toBe('legacy-key')
-    expect(config.model).toBe('legacy-model')
-    expect(warnings.length).toBeGreaterThan(0)
-    expect(warnings.join('\n')).toContain('deprecated')
+  it('rejects legacy anthropic env vars after hard delete', () => {
+    expect(() =>
+      loadLLMConfig({
+        ANTHROPIC_BASE_URL: 'https://legacy-gateway.example.com',
+        ANTHROPIC_API_KEY: 'legacy-key',
+        ANTHROPIC_MODEL: 'legacy-model',
+      }),
+    ).toThrow('LLM_BASE_URL is required')
   })
 
   it('rejects invalid base url', () => {

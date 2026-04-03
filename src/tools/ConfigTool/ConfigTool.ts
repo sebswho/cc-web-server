@@ -14,6 +14,7 @@ import {
 import { errorMessage } from '../../utils/errors.js'
 import { lazySchema } from '../../utils/lazySchema.js'
 import { logError } from '../../utils/log.js'
+import { getOAuthFeatureRemovedMessage } from '../../utils/oauthHardDelete.js'
 import {
   getInitialSettings,
   updateSettingsForSource,
@@ -243,7 +244,7 @@ export const ConfigTool = buildTool({
           data: {
             success: false,
             error: !isAnthropicAuthEnabled()
-              ? 'Voice mode requires a Claude.ai account. Please run /login to sign in.'
+              ? getOAuthFeatureRemovedMessage('Voice mode')
               : 'Voice mode is not available.',
           },
         }
@@ -272,8 +273,7 @@ export const ConfigTool = buildTool({
         return {
           data: {
             success: false,
-            error:
-              'Voice mode requires a Claude.ai account. Please run /login to sign in.',
+            error: getOAuthFeatureRemovedMessage('Voice mode'),
           },
         }
       }

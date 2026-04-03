@@ -24,6 +24,7 @@ import { logForDebugging } from '../utils/debug.js'
 import { toError } from '../utils/errors.js'
 import { getSystemLocaleLanguage } from '../utils/intl.js'
 import { logError } from '../utils/log.js'
+import { getOAuthFeatureRemovedMessage } from '../utils/oauthHardDelete.js'
 import { getInitialSettings } from '../utils/settings/settings.js'
 import { sleep } from '../utils/sleep.js'
 
@@ -987,9 +988,7 @@ export function useVoice({
           logForDebugging(
             '[voice] Failed to connect to voice_stream (no OAuth token?)',
           )
-          onErrorRef.current?.(
-            'Voice mode requires a Claude.ai account. Please run /login to sign in.',
-          )
+          onErrorRef.current?.(getOAuthFeatureRemovedMessage('Voice mode'))
           // Clear the audio buffer on failure
           audioBuffer.length = 0
           cleanup()
