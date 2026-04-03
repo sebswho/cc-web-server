@@ -1,0 +1,29 @@
+[Unit]
+Description=Agent Ops Sidecar (LLM provider cutover runtime)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/remake-claude-code
+EnvironmentFile=/etc/remake-claude-code/agent-ops.env
+ExecStart=/usr/bin/env bun run agent-ops/src/daemon/run.ts
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+KillSignal=SIGINT
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/remake-claude-code
+StandardOutput=journal
+StandardError=journal
+
+# Recommended hardening (set these in your deployment unit override)
+# User=agentops
+# Group=agentops
+
+[Install]
+WantedBy=multi-user.target
